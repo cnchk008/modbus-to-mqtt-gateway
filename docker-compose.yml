@@ -1,0 +1,30 @@
+services:
+  mqtt:
+    image: eclipse-mosquitto:latest
+    container_name: mqtt-broker
+    command: mosquitto -c /mosquitto-no-auth.conf
+    ports:
+      - "1883:1883"
+
+  nodered:
+    image: nodered/node-red:latest
+    container_name: node-red
+    ports:
+      - "1880:1880"
+    depends_on:
+      - mqtt
+
+  modbus-simulator:
+    build: .
+    container_name: modbus-simulator
+    command: python modbus_simulator.py
+    ports:
+      - "5020:5020"
+
+  gateway:
+    build: .
+    container_name: modbus-to-mqtt-gateway
+    command: python gateway.py
+    depends_on:
+      - mqtt
+      - modbus-simulator
